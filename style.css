@@ -29,7 +29,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .btn:hover{background:#000}
 
 /* верхняя строка */
-.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px var(--pad);background:rgba(251,250,248,.97);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px var(--pad);background:var(--bg);border-bottom:1px solid var(--line)}
 .menu ol{list-style:none;margin:0;padding:0;display:flex;gap:clamp(16px,2.6vw,40px)}
 .menu a{text-decoration:none;font:700 15px/1 var(--soft)}
 .menu a:hover{color:var(--mute)}
@@ -87,12 +87,17 @@ button{font:inherit;cursor:pointer;color:inherit}
 .book{padding:clamp(64px,8vw,130px) var(--pad);background:var(--band)}
 .letter{max-width:1100px}
 .letter p{margin:0 0 .4em;font:700 clamp(22px,2.3vw,36px)/1.8 var(--soft);letter-spacing:-.01em}
-.letter input,.letter select{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:0 2px;max-width:100%;-webkit-appearance:none;appearance:none;field-sizing:content}
-.letter input{min-width:4ch}
+.letter input,.letter select{font:inherit;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:2px 10px;max-width:100%;-webkit-appearance:none;appearance:none;background:#fff}
+.letter select{field-sizing:content;padding-right:6px}
+.letter .w-dog{width:11em}
+.letter .w-name{width:7em}
+.ph{display:inline-flex;align-items:baseline;border-bottom:2px solid var(--ink);max-width:100%;background:#fff}
+.ph-cc{padding:2px 0 2px 10px;user-select:none}
+.letter .ph input{border-bottom:0;width:8.2em}
 .letter input::placeholder{color:#b5aca4}
 .letter select{cursor:pointer}
 .letter input:focus,.letter select:focus{outline:0;background:#fff}
-.letter input[type=date]{min-width:7em}
+.letter input[type=date]{width:8.4em}
 .letter .letter-go{display:flex;flex-wrap:wrap;align-items:center;gap:14px 30px;margin-top:clamp(18px,2vw,30px);font-size:17px;line-height:1}
 .letter-go a{font:700 16px/1 var(--soft)}
 
@@ -134,3 +139,12 @@ button{font:inherit;cursor:pointer;color:inherit}
   .lb-p,.lb-n{top:auto;bottom:10px;translate:none}
 }
 @media (max-width:350px){.top-c a:first-child span{display:none}}
+
+/* работы: сначала 12, остальные по кнопке */
+.grid li.rest{display:none}
+.grid.all li.rest{display:block}
+.grid li.rest[hidden]{display:none}
+.more-w{margin:clamp(30px,3vw,48px) 0 0;text-align:center}
+.more-w[hidden]{display:none}
+.more{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.more:hover{background:var(--ink);color:#fff}

@@ -3,16 +3,26 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // фильтр
-  const tabs = $$('.breeds button'), items = $$('.grid li');
+  const tabs = $$('.breeds button'), items = $$('.grid li'), grid = $('.grid'), more = $('.more'), moreW = $('.more-w');
+  const LIMIT = 12; let g = 'all';
+  const apply = () => {
+    let n = 0;
+    items.forEach((li) => { const on = g === 'all' || li.dataset.g === g; li.hidden = !on; li.classList.toggle('rest', on && n++ >= LIMIT); });
+    const left = n - LIMIT;
+    moreW.hidden = left <= 0 || grid.classList.contains('all');
+    more.textContent = `Показать ещё ${left}`;
+  };
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
-    items.forEach((li) => { li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g; });
+    g = b.dataset.g; grid.classList.remove('all'); apply();
   }));
+  more.addEventListener('click', () => { grid.classList.add('all'); moreW.hidden = true; });
+  apply();
 
   // просмотр
   const lb = $('.lb'), img = $('img', lb), cap = $('figcaption', lb);
   let cur = 0;
-  const visible = () => items.map((li, i) => (li.hidden ? -1 : i)).filter((i) => i >= 0);
+  const visible = () => items.map((li, i) => (li.hidden || (li.classList.contains('rest') && !grid.classList.contains('all')) ? -1 : i)).filter((i) => i >= 0);
   const show = (i) => { cur = i; const p = window.PICS[i]; img.src = `img/${p.id}-1080.webp`; img.alt = p.t; cap.textContent = p.t; };
   const step = (d) => { const v = visible(), k = v.indexOf(cur); show(v[(k + d + v.length) % v.length]); };
   $$('.open').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.i); lb.showModal(); }));
@@ -28,6 +38,14 @@
   // запись
   const f = $('.letter'), day = $('#f-day');
   const t = new Date(); day.min = t.toISOString().slice(0, 10);
+  // телефон: +7 стоит отдельно и не меняется, в поле только 10 цифр
+  const ph = $('#f-ph');
+  ph.addEventListener('input', () => {
+    let d = ph.value.replace(/\D/g, '');
+    if (d.length > 10 && /^[78]/.test(d)) d = d.slice(1);
+    d = d.slice(0, 10);
+    ph.value = [d.slice(0, 3), d.slice(3, 6), d.slice(6, 8), d.slice(8, 10)].filter(Boolean).reduce((a, x, i) => a + (i === 0 ? '' : i === 1 ? ' ' : '-') + x, '');
+  });
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = (n) => (f.elements[n].value || '').trim();
@@ -37,7 +55,7 @@
     if (d) lines.push(`День: ${d}`);
     lines.push(`Время: ${v('time')}`);
     if (v('name')) lines.push(`Имя: ${v('name')}`);
-    if (v('ph')) lines.push(`Телефон: ${v('ph')}`);
+    if (v('ph')) lines.push(`Телефон: +7 ${v('ph')}`);
     window.open(`https://t.me/${window.TG}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
   });
 
