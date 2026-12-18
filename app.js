@@ -3,26 +3,21 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // фильтр
-  const tabs = $$('.breeds button'), items = $$('.grid li'), grid = $('.grid'), more = $('.more'), moreW = $('.more-w');
-  const LIMIT = 12; let g = 'all';
-  const apply = () => {
-    let n = 0;
-    items.forEach((li) => { const on = g === 'all' || li.dataset.g === g; li.hidden = !on; li.classList.toggle('rest', on && n++ >= LIMIT); });
-    const left = n - LIMIT;
-    moreW.hidden = left <= 0 || grid.classList.contains('all');
-    more.textContent = `Показать ещё ${left}`;
-  };
+  const tabs = $$('.breeds button'), items = $$('.grid li'), grid = $('.grid');
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
-    g = b.dataset.g; grid.classList.remove('all'); apply();
+    items.forEach((li) => { li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g; });
+    grid.scrollTo({ left: 0 });
   }));
-  more.addEventListener('click', () => { grid.classList.add('all'); moreW.hidden = true; });
-  apply();
+  // стрелки лент
+  $$('.arr').forEach((b) => b.addEventListener('click', () => {
+    const el = $('.' + b.dataset.t); el.scrollBy({ left: +b.dataset.d * el.clientWidth * 0.8, behavior: 'smooth' });
+  }));
 
   // просмотр
   const lb = $('.lb'), img = $('img', lb), cap = $('figcaption', lb);
   let cur = 0;
-  const visible = () => items.map((li, i) => (li.hidden || (li.classList.contains('rest') && !grid.classList.contains('all')) ? -1 : i)).filter((i) => i >= 0);
+  const visible = () => items.map((li, i) => (li.hidden ? -1 : i)).filter((i) => i >= 0);
   const show = (i) => { cur = i; const p = window.PICS[i]; img.src = `img/${p.id}-1080.webp`; img.alt = p.t; cap.textContent = p.t; };
   const step = (d) => { const v = visible(), k = v.indexOf(cur); show(v[(k + d + v.length) % v.length]); };
   $$('.open').forEach((b) => b.addEventListener('click', () => { show(+b.dataset.i); lb.showModal(); }));
