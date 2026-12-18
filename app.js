@@ -3,7 +3,7 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   // фильтр
-  const tabs = $$('.tabs button'), items = $$('.grid li');
+  const tabs = $$('.breeds button'), items = $$('.grid li');
   tabs.forEach((b) => b.addEventListener('click', () => {
     tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)));
     items.forEach((li) => { li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g; });
@@ -26,13 +26,13 @@
   lb.addEventListener('touchend', (e) => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); x0 = null; });
 
   // запись
-  const f = $('.book-form'), day = $('#f-day');
+  const f = $('.letter'), day = $('#f-day');
   const t = new Date(); day.min = t.toISOString().slice(0, 10);
   f.addEventListener('submit', (e) => {
     e.preventDefault();
     const v = (n) => (f.elements[n].value || '').trim();
     const d = v('day') ? new Date(v('day') + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'long' }) : '';
-    const lines = ['Здравствуйте! Пишу с сайта, хочу записаться.', `Услуга: ${f.elements.s.value}`];
+    const lines = ['Здравствуйте! Пишу с сайта, хочу записаться.', `Услуга: ${v('s')}`];
     if (v('dog')) lines.push(`Собака: ${v('dog')}`);
     if (d) lines.push(`День: ${d}`);
     lines.push(`Время: ${v('time')}`);
@@ -43,7 +43,7 @@
 
   // появление
   if ('IntersectionObserver' in window && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    const els = $$('.ba-list > li, .serv-list li, .wall h2, .ba h2, .serv h2, .book h2');
+    const els = $$('.ba-list > li, .serv-list li, .sec-head');
     els.forEach((el) => el.classList.add('rv'));
     const io = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' });
     els.forEach((el) => io.observe(el));
