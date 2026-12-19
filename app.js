@@ -51,7 +51,19 @@
     lines.push(`Время: ${v('time')}`);
     if (v('name')) lines.push(`Имя: ${v('name')}`);
     if (v('ph')) lines.push(`Телефон: +7 ${v('ph')}`);
-    window.open(`https://t.me/${window.TG}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank', 'noopener');
+    // сразу в чат с ней: tg:// открывает приложение Telegram с готовым текстом (и внутри браузера Telegram);
+    // если приложения нет и страница никуда не ушла, через 1,5 с — та же переписка через t.me
+    const txt = encodeURIComponent(lines.join('\n'));
+    const web = `https://t.me/${window.TG}?text=${txt}`;
+    let gone = false;
+    const away = () => { gone = true; };
+    addEventListener('pagehide', away, { once: true });
+    addEventListener('blur', away, { once: true });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) gone = true; }, { once: true });
+    // Firefox на компьютере без Telegram показывает на tg:// страницу ошибки — там сразу t.me
+    if (/Firefox/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent)) { location.href = web; return; }
+    location.href = `tg://resolve?domain=${window.TG}&text=${txt}`;
+    setTimeout(() => { if (!gone && !document.hidden) location.href = web; }, 1500);
   });
 
   // появление
